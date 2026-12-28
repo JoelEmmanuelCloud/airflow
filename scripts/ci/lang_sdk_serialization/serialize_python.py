@@ -110,6 +110,7 @@ def build_task(dag: DAG, task: dict[str, Any], group: TaskGroup | None) -> BaseO
         spec["retry_policy"] = ExceptionRetryPolicy(rules=[]) if task["retry_policy"] else None
     # Python lets only a teardown set on_failure_fail_dagrun, and as_teardown is what makes the task one.
     on_failure_fail_dagrun = spec.pop("on_failure_fail_dagrun", None) if is_teardown else None
+    returns_dag_result = spec.pop("returns_dag_result", False)
     built: BaseOperator
     if "trigger_dag_run" in task:
         built = TriggerDagRunOperator(
@@ -118,6 +119,7 @@ def build_task(dag: DAG, task: dict[str, Any], group: TaskGroup | None) -> BaseO
     else:
         operator = NoopBranchOperator if "branch" in task else NoopOperator
         built = operator(task_id=task_id, dag=dag, task_group=group, **spec)
+    built.returns_dag_result = returns_dag_result
     if is_teardown:
         return built.as_teardown(on_failure_fail_dagrun=on_failure_fail_dagrun)
     return built.as_setup() if is_setup else built

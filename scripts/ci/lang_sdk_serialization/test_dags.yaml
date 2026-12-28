@@ -65,6 +65,9 @@
 #   every task that sets none of its own has, a loop's gate among them. compare.py ignores the value,
 #   since each side builds a policy of its own kind. Only the `has_retry_policy` flag that a task with
 #   a policy writes is compared.
+# - returns_dag_result: `returns_dag_result: true` in a task's `spec` makes it a task whose return
+#   value is part of the Dag's result. Python takes it as an attribute of the operator, not as an
+#   argument, so serialize_python.py sets it on the built task.
 dags:
   # No schedule and no options: NullTimetable plus the fields Python always emits.
   - dag_id: conformance_minimal
