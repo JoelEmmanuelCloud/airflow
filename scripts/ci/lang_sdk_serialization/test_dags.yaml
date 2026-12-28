@@ -672,3 +672,22 @@ dags:
       - task_id: improve
         group: refine
         retry_policy: null
+
+  # Two result tasks, one in a group, between two tasks that are not. Only the result tasks write
+  # returns_dag_result.
+  - dag_id: conformance_returns_dag_result
+    requires: [returns_dag_result]
+    groups: [report]
+    tasks:
+      - task_id: extract
+      - task_id: total
+        upstream: [extract]
+        spec:
+          returns_dag_result: true
+      - task_id: summary
+        group: report
+        upstream: [total]
+        spec:
+          returns_dag_result: true
+      - task_id: cleanup
+        upstream: [report.summary]
